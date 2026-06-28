@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    margin:0;
+}
+
+/* Title animation */
+h1{
+    text-align:center;
+    color:#2c3e50;
+    margin-top:20px;
+    animation: fadeDown 0.8s ease;
+}
+
+/* Table container */
+table{
+    width:92%;
+    margin:30px auto;
+    border-collapse:collapse;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+    animation: fadeUp 0.8s ease;
+}
+
+/* Header */
+th{
+    background: #4a90e2;
+    color:white;
+    padding:14px;
+    font-size:14px;
+}
+
+/* Cells */
+td{
+    padding:14px;
+    text-align:center;
+    border-bottom:1px solid #eee;
+}
+
+/* Row hover */
+tr{
+    transition:0.3s;
+}
+
+tr:hover{
+    background:#f0f7ff;
+    transform: scale(1.01);
+}
+
+/* BUTTON BASE */
+button{
+    padding:8px 14px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+/* APPROVE BUTTON (LIGHT GREEN) */
+.approve{
+    background:#d4f8e8;
+    color:#1e7e34;
+    border:1px solid #a8e6c1;
+}
+
+.approve:hover{
+    background:#a8e6c1;
+    transform:scale(1.05);
+}
+
+/* REJECT BUTTON (LIGHT RED) */
+.reject{
+    background:#ffe5e5;
+    color:#c0392b;
+    border:1px solid #f5b7b1;
+}
+
+.reject:hover{
+    background:#f5b7b1;
+    transform:scale(1.05);
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@keyframes fadeDown{
+    from{
+        opacity:0;
+        transform:translateY(-20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+</style>
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Admin Dashboard</h1>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Skills</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="students"></tbody>
+
+</table>
+
+
+<script>
+
+// ✅ LOAD STUDENTS FUNCTION
+function loadStudents() {
+
+    fetch("http://localhost:5000/students")
+    .then(res => res.json())
+    .then(data => {
+
+        let table = "";
+
+        data.forEach(student => {
+
+            table += `
+            <tr>
+                <td>${student.name}</td>
+                <td>${student.email}</td>
+                <td>${student.skills}</td>
+                <td>${student.status}</td>
+                <td>
+
+                   <button class="approve" onclick="updateStatus(${student.id}, 'Approved')">
+    Approve
+</button>
+
+<button class="reject" onclick="updateStatus(${student.id}, 'Rejected')">
+    Reject
+</button>
+
+                </td>
+            </tr>
+            `;
+        });
+
+        document.getElementById("students").innerHTML = table;
+
+    })
+    .catch(err => {
+        console.log(err);
+        alert("Error loading students");
+    });
+
+}
+
+
+// ✅ LOAD ON PAGE OPEN (IMPORTANT FIX)
+window.onload = loadStudents;
+
+
+// ✅ UPDATE STATUS
+function updateStatus(id,status){
+
+fetch(`http://localhost:5000/student-status/${id}`, {
+    method:"PUT",
+    headers:{
+        "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+        status:status
+    })
+})
+.then(res => res.text())
+.then(data => {
+
+    alert(data);
+
+    // 🔥 refresh table instantly
+    loadStudents();
+
+})
+.catch(error => {
+
+    console.log(error);
+    alert("Error updating status");
+
+});
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+
+<h2>Student Dashboard</h2>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Skills</th>
+        </tr>
+    </thead>
+
+    <tbody id="studentData">
+    </tbody>
+</table>
+
+<script>
+async function loadStudents() {
+    const res = await fetch("http://localhost:5000/students");
+    const data = await res.json();
+
+    let rows = "";
+
+    data.forEach(student => {
+        rows += `
+            <tr>
+                <td>${student.id}</td>
+                <td>${student.name}</td>
+                <td>${student.email}</td>
+                <td>${student.phone}</td>
+                <td>${student.skills}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("studentData").innerHTML = rows;
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>
+<button onclick="logout()">Logout</button>
+
+<script>
+function logout() {
+    window.location.href = "login.html";
+}
+</script>
